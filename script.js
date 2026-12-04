@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════
-   FlexUp — Elite Pull-Up Tracker
+   FlexUp — Push-Up & Pull-Up Tracker
    Full application logic
    ═══════════════════════════════════════════════════════════ */
 
@@ -10,7 +10,7 @@ let LANGSEL = localStorage.getItem('ip_lang') || 'en';
 
 const I18N = {
   en: {
-    tagline: 'Elite Pull-Up Tracker', google: 'Sign in with Google', or: 'or',
+    tagline: 'Push-Up & Pull-Up Tracker', google: 'Sign in with Google', or: 'or',
     email: 'Email', password: 'Password', signin: 'Sign In', register: 'Register',
     forgot: 'Forgot password?',
     ob_h1: 'WHO ARE YOU?', ob_s1: 'Set up your profile.',
@@ -28,22 +28,22 @@ const I18N = {
     today_label: 'TODAY', log_workout: '🏋️ Log Today\'s Workout',
     mark_rest: '💤 Mark as Rest Day', edit_log: '✏️ Edit Today\'s Log',
     your_motivation: 'Your Motivation',
-    completed_at: '✓ Completed at {time} — {reps} pull-ups',
+    completed_at: '✓ Completed at {time} — {reps} reps',
     rest_day_at: '💤 Rest Day at {time}', not_logged_yet: '⏳ Not logged yet',
     calendar: 'Calendar', completed: 'Completed', rest: 'Rest', missed: 'Missed',
     today: 'Today', log_today: 'Log Today', log_other_day: 'Log Other Day',
     statistics: 'STATISTICS', stats_sub: 'Full performance breakdown',
-    today_pushups: "Today's Pull-Ups", total_pushups: 'Total Pull-Ups',
+    today_pushups: "Today's Reps", total_pushups: 'Total Reps',
     workouts: 'Workouts', rest_days: 'Rest Days', best_day: 'Best Day',
     daily_avg: 'Daily Avg', target_hit: 'Target Hit', last_7_days: 'Last 7 Days',
     challenge_progress: 'Challenge Progress', days_completed: 'Days Completed',
     daily_quests: 'Daily Quests', achievements: 'Achievements',
     profile: 'PROFILE', edit_profile: '✏️ Edit Profile', inventory: '🎒 Inventory',
     sign_out: '🚪 Sign Out', save: 'Save', cancel: 'Cancel', save_changes: 'Save Changes',
-    friends_title: 'FRIENDS', friends_sub: 'Your pull-up crew',
+    friends_title: 'FRIENDS', friends_sub: 'Your workout crew',
     add_friend_uid: 'Add Friend by UID', friend_uid_ph: "Friend's User ID",
     add_friend: '+ Add Friend', no_friends: 'No friends yet. Add someone!',
-    friend_today: 'Today: {reps} pull-ups', friend_rest: 'Rest day',
+    friend_today: 'Today: {reps} reps', friend_rest: 'Rest day',
     friend_not_logged: 'Not logged today', remove: 'Remove',
     shop_title: 'SHOP', themes: 'Themes', titles: 'Titles', frames: 'Frames',
     buy: 'Buy', equip: 'Equip', unequip: 'Unequip', active: 'Active', owned: 'Owned',
@@ -52,7 +52,7 @@ const I18N = {
     instructions: 'How to Use', language: 'Language',
     log_a_date: 'LOG A DATE', choose_date: 'Choose any past date to log.',
     log_workout_title: 'LOG WORKOUT', tap_to_check: 'Tap ✓ to check off each set',
-    reps: 'Reps', add_set: '+ Add Set', total_label: 'Total: {n} pull-ups',
+    reps: 'Reps', add_set: '+ Add Set', total_label: 'Total: {n} reps',
     save_workout: '💾 Save Workout', remove_log: '🗑 Remove Log',
     logged_at: '🕒 Logged at {time}',
     check_at_least_one: 'Check at least one set to save.',
@@ -66,7 +66,7 @@ const I18N = {
     save_btn: 'Save', cancel_btn: 'Cancel'
   },
   ka: {
-    tagline: 'ელიტური აჯიმანიების ტრეკერი', google: 'Google-ით შესვლა', or: 'ან',
+    tagline: 'აჯიმანიებისა და ტურნიკზე აზიდვების ტრეკერი', google: 'Google-ით შესვლა', or: 'ან',
     email: 'ელ-ფოსტა', password: 'პაროლი', signin: 'შესვლა', register: 'რეგისტრაცია',
     forgot: 'დაგავიწყდა პაროლი?',
     ob_h1: 'ვინ ხარ?', ob_s1: 'შექმენი შენი პროფილი.',
@@ -86,13 +86,13 @@ const I18N = {
     today_label: 'დღეს', log_workout: '🏋️ დღევანდელი ვარჯიშის ჩაწერა',
     mark_rest: '💤 დასვენების დღედ მონიშვნა', edit_log: '✏️ დღევანდელი ჩანაწერის რედაქტირება',
     your_motivation: 'შენი მოტივაცია',
-    completed_at: '✓ დასრულდა {time}-ზე — {reps} აჯიმანია',
+    completed_at: '✓ დასრულდა {time}-ზე — {reps} გამეორება',
     rest_day_at: '💤 დასვენების დღე {time}-ზე', not_logged_yet: '⏳ ჯერ არ არის ჩაწერილი',
     calendar: 'კალენდარი', completed: 'დასრულებული', rest: 'დასვენება',
     missed: 'გამოტოვებული', today: 'დღეს', log_today: 'დღეს ჩაწერა',
     log_other_day: 'სხვა დღის ჩაწერა',
     statistics: 'სტატისტიკა', stats_sub: 'სრული შედეგების ანალიზი',
-    today_pushups: 'დღევანდელი აჯიმანიები', total_pushups: 'სულ აჯიმანიები',
+    today_pushups: 'დღევანდელი გამეორებები', total_pushups: 'სულ გამეორებები',
     workouts: 'ვარჯიშები', rest_days: 'დასვენების დღეები', best_day: 'საუკეთესო დღე',
     daily_avg: 'დღიური საშუალო', target_hit: 'მიზანი მიღწეული', last_7_days: 'ბოლო 7 დღე',
     challenge_progress: 'გამოწვევის პროგრესი', days_completed: 'დასრულებული დღეები',
@@ -100,10 +100,10 @@ const I18N = {
     profile: 'პროფილი', edit_profile: '✏️ პროფილის რედაქტირება',
     inventory: '🎒 ინვენტარი', sign_out: '🚪 გასვლა',
     save: 'შენახვა', cancel: 'გაუქმება', save_changes: 'ცვლილებების შენახვა',
-    friends_title: 'მეგობრები', friends_sub: 'შენი აჯიმანიების გუნდი',
+    friends_title: 'მეგობრები', friends_sub: 'შენი სავარჯიშო გუნდი',
     add_friend_uid: 'მეგობრის დამატება UID-ით', friend_uid_ph: 'მეგობრის User ID',
     add_friend: '+ მეგობრის დამატება', no_friends: 'მეგობრები ჯერ არ გყავს. დაამატე ვინმე!',
-    friend_today: 'დღეს: {reps} აჯიმანია', friend_rest: 'დასვენების დღე',
+    friend_today: 'დღეს: {reps} გამეორება', friend_rest: 'დასვენების დღე',
     friend_not_logged: 'დღეს არ არის ჩაწერილი', remove: 'წაშლა',
     shop_title: 'მაღაზია', themes: 'თემები', titles: 'ტიტულები', frames: 'ჩარჩოები',
     buy: 'ყიდვა', equip: 'აღჭურვა', unequip: 'მოხსნა', active: 'აქტიური', owned: 'შეძენილი',
@@ -112,7 +112,7 @@ const I18N = {
     instructions: 'როგორ გამოვიყენო', language: 'ენა',
     log_a_date: 'თარიღის ჩაწერა', choose_date: 'აირჩიე ნებისმიერი წარსული თარიღი.',
     log_workout_title: 'ვარჯიშის ჩაწერა', tap_to_check: 'დააჭირე ✓ თითოეული სეტისთვის',
-    reps: 'გამეორება', add_set: '+ სეტის დამატება', total_label: 'სულ: {n} აჯიმანია',
+    reps: 'გამეორება', add_set: '+ სეტის დამატება', total_label: 'სულ: {n} გამეორება',
     save_workout: '💾 ვარჯიშის შენახვა', remove_log: '🗑 ჩანაწერის წაშლა',
     logged_at: '🕒 ჩაწერილია {time}-ზე',
     check_at_least_one: 'მონიშნე მინიმუმ ერთი სეტი.',
@@ -570,7 +570,7 @@ function generateDailyQuests(){
   const today = todayStr();
   const pool = [
     { id:'sets5',  desc: LANGSEL==='ka'?'დაასრულე 5 სეტი დღეს':'Complete 5 sets today', goal:5, reward:10 },
-    { id:'rep100', desc: LANGSEL==='ka'?'მიაღწიე 100 აჯიმანიას დღეს':'Reach 100 total pull-ups today', goal:100, reward:20 },
+    { id:'rep100', desc: LANGSEL==='ka'?'მიაღწიე 100 გამეორებას დღეს':'Reach 100 total reps today', goal:100, reward:20 },
     { id:'early',  desc: LANGSEL==='ka'?'დაასრულე ვარჯიში 10 საათამდე':'Finish a workout before 10 AM', goal:1, reward:15 },
     { id:'streak3',desc: LANGSEL==='ka'?'გააგრძელე სერია 3 დღემდე':'Extend your streak to 3 days', goal:3, reward:30 },
     { id:'rest',   desc: LANGSEL==='ka'?'აიღე დასვენების დღე':'Take a rest day', goal:1, reward:5 }
@@ -1069,10 +1069,10 @@ function getAchievements(){
     { id:'streak7',    icon:'🔥', name: ka?'7-დღიანი სერია':'7-Day Streak',             desc: ka?'შეინარჩუნე 7-დღიანი სერია':'Maintain a streak of 7 days', max:7,     current: Math.min(st,7),        unlocked: st>=7,      xp:40 },
     { id:'dedicated',  icon:'🏋️', name: ka?'თავდადებული':'Dedicated',                    desc: ka?'დაასრულე 10 ვარჯიში':'Complete 10 workouts',             max:10,    current: Math.min(wd,10),       unlocked: wd>=10,     xp:30 },
     { id:'consistent', icon:'🎯', name: ka?'თანმიმდევრული':'Consistent',                 desc: ka?'მიაღწიე დღიურ მიზანს 5-ჯერ':'Hit daily target 5 times',    max:5,     current: Math.min(hitDays,5),   unlocked: hitDays>=5, xp:50 },
-    { id:'heavy',      icon:'🦾', name: ka?'მძიმე ამწევი':'Heavy Lifter',                 desc: ka?'საუკეთესო დღე: 200 აჯიმანია':'Best day: 200 pull-ups',   max:200,   current: Math.min(bd,200),      unlocked: bd>=200,    xp:60 },
+    { id:'heavy',      icon:'🦾', name: ka?'მძიმე ამწევი':'Heavy Lifter',                 desc: ka?'საუკეთესო დღე: 200 გამეორება':'Best day: 200 reps',   max:200,   current: Math.min(bd,200),      unlocked: bd>=200,    xp:60 },
     { id:'halfway',    icon:'🌟', name: ka?'ნახევრად გმირი':'Halfway Hero',               desc: ka?'მიაღწიე 50% გამოწვევის შესრულებას':'Reach 50% challenge',  max:null,  current: 0,                     unlocked: wd>=goal/2, xp:40 },
-    { id:'centurion',  icon:'💪', name: ka?'აჯიმანიების ცენტურიონი':'Pull-Up Centurion',  desc: ka?'მიაღწიე 1000 აჯიმანიას':'Reach 1,000 total pull-ups',   max:1000,  current: Math.min(tr,1000),     unlocked: tr>=1000,   xp:100 },
-    { id:'ironman',    icon:'⚡', name: ka?'რკინის კაცი':'Iron Man',                      desc: ka?'10000 აჯიმანია':'10,000 total pull-ups',                max:10000, current: Math.min(tr,10000),    unlocked: tr>=10000,  xp:400 },
+    { id:'centurion',  icon:'💪', name: ka?'გამეორებების ჩემპიონი':'Rep Champion',  desc: ka?'მიაღწიე 1000 გამეორებას':'Reach 1,000 total reps',   max:1000,  current: Math.min(tr,1000),     unlocked: tr>=1000,   xp:100 },
+    { id:'ironman',    icon:'⚡', name: ka?'რკინის კაცი':'Iron Man',                      desc: ka?'10,000 გამეორება':'10,000 total reps',                max:10000, current: Math.min(tr,10000),    unlocked: tr>=10000,  xp:400 },
     { id:'champion',   icon:'🏆', name: ka?'გამოწვევის ჩემპიონი':'Challenge Champion',    desc: ka?`დაასრულე გამოწვევა (${goal} დღე)`:`Complete challenge (${goal} days)`, max:goal, current: Math.min(wd,goal), unlocked: wd>=goal, xp:200 }
   ];
 
@@ -1706,7 +1706,7 @@ function openInstructions(){
       'You can log any past date by tapping it.'
     ]},
     { h:'4. XP & Rewards', items:[
-      'You earn 1 XP per 5 pull-ups.',
+      'You earn 1 XP per 5 reps.',
       'Daily quests give bonus XP.',
       'Spend XP in the <strong>Shop</strong> to buy themes, titles, and avatar frames.'
     ]},
@@ -1731,69 +1731,6 @@ function closeInstructions(){
 document.getElementById('instructions-modal').addEventListener('click', function(e){
   if (e.target === this) closeInstructions();
 });
-
-// ═══════════════════════════════════════════════════════════
-// ICON
-// ═══════════════════════════════════════════════════════════
-(function generateIcon(){
-  try {
-    const c = document.createElement('canvas');
-    c.width = 512; c.height = 512;
-    const x = c.getContext('2d');
-
-    x.fillStyle = '#07070f';
-    x.fillRect(0, 0, 512, 512);
-
-    const grad = x.createLinearGradient(0, 0, 512, 512);
-    grad.addColorStop(0, '#c8a84b');
-    grad.addColorStop(1, '#f5dfa0');
-    x.strokeStyle = grad;
-    x.fillStyle = grad;
-    x.lineCap = 'round';
-    x.lineJoin = 'round';
-
-    // Bar
-    x.lineWidth = 22;
-    x.beginPath();
-    x.moveTo(80, 120); x.lineTo(432, 120); x.stroke();
-
-    // Head
-    x.lineWidth = 18;
-    x.beginPath();
-    x.arc(256, 210, 40, 0, Math.PI * 2); x.stroke();
-
-    // Arms
-    x.beginPath();
-    x.moveTo(228, 186); x.lineTo(160, 122);
-    x.moveTo(284, 186); x.lineTo(352, 122);
-    x.stroke();
-
-    // Body
-    x.beginPath();
-    x.moveTo(256, 250); x.lineTo(256, 380); x.stroke();
-
-    // Legs
-    x.beginPath();
-    x.moveTo(256, 380); x.lineTo(212, 460);
-    x.moveTo(256, 380); x.lineTo(300, 460);
-    x.stroke();
-
-    const url = c.toDataURL('image/png');
-    document.getElementById('apple-icon').href = url;
-    document.getElementById('favicon').href = url;
-
-    const mf = {
-      name:'FlexUp', short_name:'FlexUp', start_url:'.', display:'standalone',
-      background_color:'#07070f', theme_color:'#07070f',
-      icons:[{src:url, sizes:'512x512', type:'image/png'}]
-    };
-    const blob = new Blob([JSON.stringify(mf)], { type: 'application/manifest+json' });
-    const ml = document.createElement('link');
-    ml.rel = 'manifest';
-    ml.href = URL.createObjectURL(blob);
-    document.head.appendChild(ml);
-  } catch(e) { console.warn('Icon gen failed', e); }
-})();
 
 // ═══════════════════════════════════════════════════════════
 // HELPERS

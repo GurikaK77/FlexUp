@@ -1,0 +1,18 @@
+{
+  "name": "FlexUp — Push-Up & Pull-Up Tracker",
+  "short_name": "FlexUp",
+  "description": "Track your push-up and pull-up workouts and progress.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#080a14",
+  "theme_color": "#111326",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

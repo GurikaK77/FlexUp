@@ -19,6 +19,8 @@ The app now attempts Google popup sign-in and automatically falls back to redire
 
 If Firebase reports `auth/unauthorized-domain`, the hostname in the error must be added to Authorized domains. If it reports `auth/operation-not-allowed`, Google provider has not been enabled in the existing project.
 
+Also add `flex-up.netlify.app` exactly (without `https://` or a trailing slash) to **Authentication → Settings → Authorized domains**. This is required for Google sign-in on the live Netlify site.
+
 ## Run locally
 
 This is a static web app. Serve this folder through a local web server (not by opening `index.html` as a `file://` URL), then open the local URL in a browser. For example, with Python installed:

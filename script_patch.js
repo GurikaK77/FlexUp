@@ -82,15 +82,15 @@
 
 /* ─── 1. LANGUAGE ────────────────────────────────────────── */
 const I18N={
-  en:{tagline:'Elite Push-Up Tracker',signin:'Sign In',signup:'Sign Up',
+  en:{tagline:'Push-Up & Pull-Up Tracker',signin:'Sign In',signup:'Sign Up',
     google:'Continue with Google',or:'or',password:'Password',confirm:'Confirm Password',
     create:'Create Account',forgot:'Forgot password?',terms:'By signing up you agree to our Terms of Service',
     nav_home:'Home',nav_stats:'Stats',nav_log:'LOG',nav_friends:'Friends',nav_menu:'Menu',
     inventory:'Inventory',themes:'Themes',titles:'Titles',inv_frames:'Frames',
     bio_label:'📝 Bio',bio_ph:'Write your bio...',bio_save:'Save',
-    w_saved:'💪 Push-Ups Logged!',r_saved:'😴 Rest Day Logged',f_added:'🤝 Friend Added!',
+    w_saved:'💪 Workout Logged!',r_saved:'😴 Rest Day Logged',f_added:'🤝 Friend Added!',
     note_saved:'📝 Bio Saved',nb_saved:'📔 Note Saved'},
-  ka:{tagline:'ელიტური აჯიმანიების ტრეკერი',signin:'შესვლა',signup:'რეგისტრაცია',
+  ka:{tagline:'აჯიმანიებისა და ტურნიკზე აზიდვების ტრეკერი',signin:'შესვლა',signup:'რეგისტრაცია',
     google:'Google-ით გაგრძელება',or:'ან',password:'პაროლი',confirm:'გაიმეორე პაროლი',
     create:'ანგარიშის შექმნა',forgot:'დაგავიწყდა პაროლი?',terms:'რეგისტრაციით ეთანხმები მომსახურების პირობებს',
     nav_home:'მთავარი',nav_stats:'სტატ.',nav_log:'ჩაწ.',nav_friends:'მეგ.',nav_menu:'მენიუ',
@@ -431,8 +431,8 @@ window.showFriendView=function(uid,f){
       <div class="p-age" style="margin-top:6px;">Age ${f.age} · ${f.goalDays}-day challenge</div>
       <div class="xp-badge" style="margin-top:8px;">⭐ ${f.xp||0} XP</div>
     </div>
-    <div class="today-hero"><div class="today-hero-n">${todayReps}</div><div class="today-hero-l">Today's Push-Ups</div></div>
-    <div class="hero"><div class="hero-n">${total.toLocaleString()}</div><div class="hero-l">Total Push-Ups</div></div>
+    <div class="today-hero"><div class="today-hero-n">${todayReps}</div><div class="today-hero-l">Today's Reps</div></div>
+    <div class="hero"><div class="hero-n">${total.toLocaleString()}</div><div class="hero-l">Total Reps</div></div>
     <div class="sg">
       <div class="sgc"><div class="sgc-v">${w.length}</div><div class="sgc-l">Workouts</div></div>
       <div class="sgc"><div class="sgc-v">${r.length}</div><div class="sgc-l">Rest Days</div></div>
