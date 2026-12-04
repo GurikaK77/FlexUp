@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════
-   IronPush — Elite Pull-Up Tracker
+   FlexUp — Elite Pull-Up Tracker
    Full application logic
    ═══════════════════════════════════════════════════════════ */
 
@@ -62,7 +62,7 @@ const I18N = {
     toast_quest: '✅ Quest Complete', toast_achievement: '🏆 Achievement Unlocked',
     day: 'day', days: 'days',
     inventory_title: '🎒 Inventory',
-    instructions_title: '📖 How to Use IronPush',
+    instructions_title: '📖 How to Use FlexUp',
     save_btn: 'Save', cancel_btn: 'Cancel'
   },
   ka: {
@@ -122,7 +122,7 @@ const I18N = {
     toast_quest: '✅ ქვესთი შესრულდა', toast_achievement: '🏆 მიღწევა გახსნილია',
     day: 'დღე', days: 'დღე',
     inventory_title: '🎒 ინვენტარი',
-    instructions_title: '📖 როგორ გამოვიყენო IronPush',
+    instructions_title: '📖 როგორ გამოვიყენო FlexUp',
     save_btn: 'შენახვა', cancel_btn: 'გაუქმება'
   }
 };
@@ -179,6 +179,12 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.database();
 const googleProvider = new firebase.auth.GoogleAuthProvider();
+googleProvider.setCustomParameters({ prompt: 'select_account' });
+auth.useDeviceLanguage();
+// Keep each participant signed in across browser restarts.
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(err => {
+  console.warn('FlexUp auth persistence:', err.code || err.message);
+});
 
 // ═══════════════════════════════════════════════════════════
 // CONSTANTS
@@ -281,7 +287,9 @@ function syncFromFirebase(){
 
 function saveUserToFirebase(){
   if (!S.uid || !S.user) return;
-  userRef().set({
+  // Update known profile fields only. This preserves legacy/custom fields
+  // already stored for participants (for example, old feed data).
+  userRef().update({
     name: S.user.name,
     age: S.user.age,
     goalDays: S.user.goalDays,
@@ -326,7 +334,77 @@ auth.onAuthStateChanged(user => {
   }
 });
 
-function authGoogleSignIn(){ auth.signInWithPopup(googleProvider).catch(e => alert(e.message)); }
+function authErrorMessage(error){
+  const code = error && error.code ? error.code : '';
+  const ka = LANGSEL === 'ka';
+  const hostname = window.location.hostname || 'this domain';
+  const messages = {
+    'auth/operation-not-allowed': ka
+      ? 'Google-ით შესვლა Firebase-ში გამორთულია. Firebase Console → Authentication → Sign-in method-ში ჩართე Google provider.'
+      : 'Google sign-in is disabled. Enable the Google provider in Firebase Console → Authentication → Sign-in method.',
+    'auth/unauthorized-domain': ka
+      ? `ეს დომენი (${hostname}) Firebase-ში დაშვებული არ არის. დაამატე Authentication → Settings → Authorized domains-ში.`
+      : `This domain (${hostname}) is not authorized in Firebase. Add it under Authentication → Settings → Authorized domains.`,
+    'auth/popup-closed-by-user': ka
+      ? 'Google-ით შესვლა გაუქმდა.'
+      : 'Google sign-in was cancelled.',
+    'auth/network-request-failed': ka
+      ? 'ქსელთან კავშირი ვერ ხერხდება. შეამოწმე ინტერნეტი და თავიდან სცადე.'
+      : 'Network error. Check your connection and try again.',
+    'auth/account-exists-with-different-credential': ka
+      ? 'ეს ელფოსტა უკვე სხვა მეთოდით არის რეგისტრირებული. ჯერ ძველი მეთოდით შედი.'
+      : 'This email is already registered with another sign-in method. Sign in with the original method first.',
+    'auth/too-many-requests': ka
+      ? 'ძალიან ბევრი მცდელობაა. ცოტა ხანში სცადე.'
+      : 'Too many attempts. Please try again later.',
+    'auth/invalid-api-key': ka
+      ? 'Firebase API key არასწორია. გადაამოწმე Firebase-ის კონფიგურაცია.'
+      : 'The Firebase API key is invalid. Check the Firebase configuration.'
+  };
+  return messages[code] || (error && error.message) || (ka ? 'შესვლა ვერ მოხერხდა.' : 'Sign-in failed.');
+}
+
+function showAuthError(error){
+  console.error('FlexUp authentication error:', error);
+  alert(authErrorMessage(error));
+}
+
+async function authGoogleSignIn(){
+  const button = document.querySelector('.btn-google');
+  if (button && button.dataset.busy === 'true') return;
+  if (button) {
+    button.dataset.busy = 'true';
+    button.disabled = true;
+    button.setAttribute('aria-busy', 'true');
+  }
+  try {
+    await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+    await auth.signInWithPopup(googleProvider);
+  } catch (error) {
+    // Some mobile browsers and privacy settings block popups. Redirect is the
+    // supported fallback and keeps the same Firebase user/database identity.
+    if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment', 'auth/web-storage-unsupported'].includes(error.code)) {
+      try {
+        await auth.signInWithRedirect(googleProvider);
+        return;
+      } catch (redirectError) {
+        showAuthError(redirectError);
+      }
+    } else {
+      showAuthError(error);
+    }
+  } finally {
+    if (button) {
+      button.dataset.busy = 'false';
+      button.disabled = false;
+      button.removeAttribute('aria-busy');
+    }
+  }
+}
+
+// Surface redirect-flow errors (for example, a domain not listed in Firebase).
+auth.getRedirectResult().catch(showAuthError);
+
 function authSignIn(){
   const email = document.getElementById('auth-email').value;
   const pass = document.getElementById('auth-pass').value;
@@ -1000,7 +1078,7 @@ function getAchievements(){
 
   const legendUnlocked = list.every(a => a.unlocked);
   list.push({
-    id:'legend', icon:'👑', name: ka?'IronPush ლეგენდა':'IronPush Legend',
+    id:'legend', icon:'👑', name: ka?'FlexUp ლეგენდა':'FlexUp Legend',
     desc: ka?'გახსენი ყველა მიღწევა':'Unlock all achievements',
     max: list.length, current: list.filter(a=>a.unlocked).length,
     unlocked: legendUnlocked, xp:1000
@@ -1705,7 +1783,7 @@ document.getElementById('instructions-modal').addEventListener('click', function
     document.getElementById('favicon').href = url;
 
     const mf = {
-      name:'IronPush', short_name:'IronPush', start_url:'.', display:'standalone',
+      name:'FlexUp', short_name:'FlexUp', start_url:'.', display:'standalone',
       background_color:'#07070f', theme_color:'#07070f',
       icons:[{src:url, sizes:'512x512', type:'image/png'}]
     };
@@ -1751,4 +1829,4 @@ document.addEventListener('DOMContentLoaded', () => {
   initAvGrid('av-grid', S.selAv, 'selAv');
 });
 
-console.log('✅ IronPush loaded — v2.0');
+console.log('✅ FlexUp loaded — v2.1');

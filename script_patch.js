@@ -1,4 +1,4 @@
-/* IronPush — script_patch.js */
+/* FlexUp — script_patch.js */
 
 /* ─── 0. CSS ─────────────────────────────────────────────── */
 (function(){const s=document.createElement('style');s.textContent=`
@@ -446,4 +446,4 @@ window.showFriendView=function(uid,f){
 };
 
 document.addEventListener('DOMContentLoaded',()=>setTimeout(_ipApplyFrames,800));
-console.log('✅ IronPush patch — journal fix, black pages(3-layer), data leak, menu, notebook');
+console.log('✅ FlexUp patch — journal fix, black pages(3-layer), data leak, menu, notebook');
