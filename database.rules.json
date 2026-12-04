@@ -1,0 +1,30 @@
+{
+  "rules": {
+    "users": {
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth != null && (auth.uid == $uid || root.child('users/'+auth.uid+'/role').val() == 'admin')",
+        "feed": { ".read": "auth != null" },
+        "avatarImg": { ".read": "auth != null" },
+        "friends": { ".read": "auth != null" },
+        "name": { ".read": "auth != null" },
+        "avatar": { ".read": "auth != null" },
+        "age": { ".read": "auth != null" },
+        "goalDays": { ".read": "auth != null" },
+        "target": { ".read": "auth != null" },
+        "quote": { ".read": "auth != null" },
+        "status": { ".read": "auth != null" },
+        "xp": { ".read": "auth != null" },
+        "role": { ".read": "auth != null" },
+        "equippedTheme": { ".read": "auth != null" },
+        "equippedTitle": { ".read": "auth != null" },
+        "equippedFrame": { ".read": "auth != null" },
+        "logs": { ".read": "auth != null" }
+      }
+    },
+    "challenges": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    }
+  }
+}

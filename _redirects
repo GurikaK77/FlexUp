@@ -1,0 +1,2 @@
+# Keep Firebase Auth helper requests on the FlexUp origin for Safari/iOS.
+/__/auth/*  https://ironpull.firebaseapp.com/__/auth/:splat  200

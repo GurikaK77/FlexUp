@@ -168,7 +168,7 @@ window.setLang = setLang;
 // ═══════════════════════════════════════════════════════════
 const firebaseConfig = {
   apiKey: "AIzaSyCjPbqIGxokUxUAe-CpexWIbhf62C1il68",
-  authDomain: "ironpull.firebaseapp.com",
+  authDomain: "flex-up.netlify.app",
   databaseURL: "https://ironpull-default-rtdb.firebaseio.com",
   projectId: "ironpull",
   storageBucket: "ironpull.firebasestorage.app",
@@ -369,36 +369,62 @@ function showAuthError(error){
   alert(authErrorMessage(error));
 }
 
+function isIOSBrowser(){
+  const ua = window.navigator.userAgent || '';
+  const platform = window.navigator.platform || '';
+  return /iPad|iPhone|iPod/i.test(ua) ||
+    (platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
+}
+
 async function authGoogleSignIn(){
   const button = document.querySelector('.btn-google');
   if (button && button.dataset.busy === 'true') return;
+
+  const label = button ? button.querySelector('[data-i18n="google"]') : null;
+  const previousLabel = label ? label.textContent : '';
+  const openingLabel = LANGSEL === 'ka' ? 'იხსნება...' : 'Opening Google...';
+
   if (button) {
     button.dataset.busy = 'true';
     button.disabled = true;
     button.setAttribute('aria-busy', 'true');
   }
+  if (label) label.textContent = openingLabel;
+
   try {
     await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-    await auth.signInWithPopup(googleProvider);
-  } catch (error) {
-    // Some mobile browsers and privacy settings block popups. Redirect is the
-    // supported fallback and keeps the same Firebase user/database identity.
-    if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment', 'auth/web-storage-unsupported'].includes(error.code)) {
-      try {
+
+    // iOS Home Screen apps should use a full-page redirect instead of a popup.
+    // The Netlify /__/auth proxy keeps Firebase's auth helper same-origin,
+    // avoiding Safari's third-party storage restrictions.
+    if (isIOSBrowser()) {
+      await auth.signInWithRedirect(googleProvider);
+      return;
+    }
+
+    try {
+      await auth.signInWithPopup(googleProvider);
+    } catch (error) {
+      // Some mobile browsers and privacy settings block popups.
+      if ([
+        'auth/popup-blocked',
+        'auth/operation-not-supported-in-this-environment',
+        'auth/web-storage-unsupported'
+      ].includes(error.code)) {
         await auth.signInWithRedirect(googleProvider);
         return;
-      } catch (redirectError) {
-        showAuthError(redirectError);
       }
-    } else {
-      showAuthError(error);
+      throw error;
     }
+  } catch (error) {
+    showAuthError(error);
   } finally {
     if (button) {
       button.dataset.busy = 'false';
       button.disabled = false;
       button.removeAttribute('aria-busy');
     }
+    if (label) label.textContent = previousLabel;
   }
 }
 
@@ -1766,4 +1792,4 @@ document.addEventListener('DOMContentLoaded', () => {
   initAvGrid('av-grid', S.selAv, 'selAv');
 });
 
-console.log('✅ FlexUp loaded — v2.1');
+console.log('✅ FlexUp loaded — v2.3');
