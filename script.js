@@ -1804,4 +1804,4 @@ document.addEventListener('DOMContentLoaded', () => {
   initAvGrid('av-grid', S.selAv, 'selAv');
 });
 
-console.log('✅ FlexUp loaded — v2.3');
+console.log('✅ FlexUp loaded — v3.2.1');

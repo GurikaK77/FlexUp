@@ -82,7 +82,7 @@
 
 /* ─── 1. LANGUAGE ────────────────────────────────────────── */
 const I18N={
-  en:{tagline:'Push-Up & Pull-Up Tracker',signin:'Sign In',signup:'Sign Up',
+  en:{tagline:'Push-Up Tracker',signin:'Sign In',signup:'Sign Up',
     google:'Continue with Google',or:'or',password:'Password',confirm:'Confirm Password',
     create:'Create Account',forgot:'Forgot password?',terms:'By signing up you agree to our Terms of Service',
     nav_home:'Home',nav_stats:'Stats',nav_log:'LOG',nav_friends:'Friends',nav_menu:'Menu',

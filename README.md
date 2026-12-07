@@ -6,7 +6,7 @@ FlexUp is a mobile-first push-up workout and progress tracker.
 
 - The Firebase project remains `ironpull`; keep the existing Firebase Authentication users, Realtime Database URL, API key, project ID, messaging sender ID and app ID.
 - The existing `users/{uid}` records, logs, friends, XP, inventory, themes, titles, frames and achievements remain in place. No bulk migration or deletion is performed.
-- Historical workout entries without an `exercise` field are treated as legacy history. They remain in the calendar and overall rep history, but are not automatically relabeled as push-ups. New sessions are saved with `exercise: "pushups"` and `schemaVersion: 2`.
+- Historical v1/v2 workout entries without an `exercise` field are included in Push-Up totals for backwards compatibility with the earlier Georgian UI, which labelled the logged activity as აჯიმანიები. The app does not rewrite these records in Firebase. Selecting one in the calendar opens a read-only detail view, protecting its original sets and totals. Explicitly tagged non-Push-Up records remain excluded. New sessions are saved with `exercise: "pushups"` and `schemaVersion: 2`.
 - User profile writes use partial `update()` operations. Logs are written per date so updating one day does not replace the complete history. The role field is never included in normal profile saves.
 - An optional local offline queue stores pending profile/log changes in localStorage and sends them when connectivity returns. A cached profile/history snapshot allows the app shell and previously loaded data to be viewed offline on the same device.
 
@@ -54,5 +54,14 @@ The default appearance now uses the Midnight Pulse palette: midnight navy surfac
 - The Home and Analytics screens have been rebuilt with a new app-style layout and updated navigation, cards, forms, charts and responsive surfaces.
 - A goal can be reset from Home or Profile. The user chooses a new duration and daily push-up target.
 - Reset stores `goalStartDate` and `goalStartedAt`. It does not remove workout logs, history, XP, achievements, friends or inventory.
-- Current goal progress counts explicitly tagged push-up sessions recorded after the reset timestamp. Legacy untyped workout history remains unchanged and is not reclassified.
+- Current goal progress counts Push-Up sessions recorded after the reset timestamp, including earlier untyped sessions when their date falls inside the active goal period. Lifetime totals include all earlier untyped workout records. No legacy Firebase log is rewritten or deleted.
 - The database rules file includes owner/admin write rules for `goalStartDate` and `goalStartedAt`; review and publish it to the existing Firebase project when ready.
+
+
+## Compatibility fix v3.2.1 — Legacy history restore
+
+- Restored historical workout totals and sessions in Home/Analytics by recognizing the earlier `{ type: 'workout', sets, total, timestamp }` schema as legacy Push-Up history, consistent with the older Georgian UI labels.
+- Calendar taps on these older dates now open a read-only workout detail modal instead of showing an alert and refusing to open.
+- Legacy records are protected from overwrite by new workout or rest-day actions. Firebase records remain unchanged; no bulk migration is performed.
+- Explicitly tagged workouts for another exercise are still excluded from Push-Up metrics.
+- Service-worker cache version increased to ensure installed Home Screen apps receive the compatibility fix.
