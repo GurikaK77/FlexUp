@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>FlexUp — Push-Up &amp; Pull-Up Tracker</title>
-  <meta name="description" content="FlexUp — track your push-up and pull-up workouts, build consistency, and follow your progress.">
+  <title>FlexUp — Push-Up Tracker</title>
+  <meta name="description" content="FlexUp — track your push-up workouts, build consistency, and follow your progress.">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="apple-touch-icon" href="icon-512.png">
   <link rel="manifest" href="site.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="FlexUp">
-  <meta name="theme-color" content="#07070f">
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#090B10">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -29,7 +29,7 @@
       </div>
       <div class="auth-overlay">
         <div class="auth-logo">FLEXUP</div>
-        <div class="auth-tag" data-i18n="tagline">Push-Up &amp; Pull-Up Tracker</div>
+        <div class="auth-tag" data-i18n="tagline">Push-Up Tracker</div>
         <div class="auth-card">
           <button class="btn btn-google" onclick="authGoogleSignIn()">
             <span class="google-icon">G</span> <span data-i18n="google">Sign in with Google</span>
@@ -51,7 +51,7 @@
     <!-- ═════════ ONBOARDING ═════════ -->
     <div class="ob hidden" id="ob">
       <div class="ob-logo">FLEXUP</div>
-      <div class="ob-tag" data-i18n="tagline">Push-Up &amp; Pull-Up Tracker</div>
+      <div class="ob-tag" data-i18n="tagline">Push-Up Tracker</div>
       <div class="ob-dots" id="ob-dots">
         <div class="ob-dot active"></div><div class="ob-dot"></div><div class="ob-dot"></div>
       </div>
@@ -91,6 +91,7 @@
     <div class="page" id="page-friends"></div>
     <div class="page" id="page-shop"></div>
     <div class="page" id="page-menu"></div>
+    <div class="page" id="page-plan"></div>
 
     <!-- ═════════ NAV ═════════ -->
     <div class="nav">
@@ -157,5 +158,6 @@
   </div>
 
   <script src="script.js"></script>
+  <script src="enhancements.js"></script>
 </body>
 </html>

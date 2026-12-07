@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════
-   FlexUp — Push-Up & Pull-Up Tracker
+   FlexUp — Push-Up Tracker
    Full application logic
    ═══════════════════════════════════════════════════════════ */
 
@@ -10,7 +10,7 @@ let LANGSEL = localStorage.getItem('ip_lang') || 'en';
 
 const I18N = {
   en: {
-    tagline: 'Push-Up & Pull-Up Tracker', google: 'Sign in with Google', or: 'or',
+    tagline: 'Push-Up Tracker', google: 'Sign in with Google', or: 'or',
     email: 'Email', password: 'Password', signin: 'Sign In', register: 'Register',
     forgot: 'Forgot password?',
     ob_h1: 'WHO ARE YOU?', ob_s1: 'Set up your profile.',
@@ -66,7 +66,7 @@ const I18N = {
     save_btn: 'Save', cancel_btn: 'Cancel'
   },
   ka: {
-    tagline: 'აჯიმანიებისა და ტურნიკზე აზიდვების ტრეკერი', google: 'Google-ით შესვლა', or: 'ან',
+    tagline: 'აჯიმანიების ტრეკერი', google: 'Google-ით შესვლა', or: 'ან',
     email: 'ელ-ფოსტა', password: 'პაროლი', signin: 'შესვლა', register: 'რეგისტრაცია',
     forgot: 'დაგავიწყდა პაროლი?',
     ob_h1: 'ვინ ხარ?', ob_s1: 'შექმენი შენი პროფილი.',
@@ -212,7 +212,7 @@ const SHOP_ITEMS = [
   { id:'title-iron',   name:'Iron Warrior',  nameKa:'რკინის მეომარი',   desc:'Title: Iron Warrior',  descKa:'ტიტული: რკინის მეომარი',   price:100, type:'title', data:'🦾 Iron Warrior',  dataKa:'🦾 რკინის მეომარი' },
   { id:'title-beast',  name:'Beast Mode',    nameKa:'მხეცის რეჟიმი',    desc:'Title: Beast Mode',    descKa:'ტიტული: მხეცის რეჟიმი',    price:150, type:'title', data:'🔥 Beast Mode',   dataKa:'🔥 მხეცის რეჟიმი' },
   { id:'title-legend', name:'Living Legend', nameKa:'ცოცხალი ლეგენდა',  desc:'Title: Living Legend', descKa:'ტიტული: ცოცხალი ლეგენდა',  price:250, type:'title', data:'👑 Living Legend', dataKa:'👑 ცოცხალი ლეგენდა' },
-  { id:'title-mythic', name:'Mythic Puller', nameKa:'მითიური ამწევი',   desc:'Title: Mythic Puller', descKa:'ტიტული: მითიური ამწევი',   price:500, type:'title', data:'⚡ Mythic Puller', dataKa:'⚡ მითიური ამწევი' },
+  { id:'title-mythic', name:'Mythic Elite', nameKa:'მითიური ელიტა', desc:'Title: Mythic Elite', descKa:'ტიტული: მითიური ელიტა', price:500, type:'title', data:'⚡ Mythic Elite', dataKa:'⚡ მითიური ელიტა' },
   // Frames
   { id:'frame-iron',      name:'Iron Frame',      nameKa:'რკინის ჩარჩო',      desc:'Steel border',           descKa:'ფოლადის ჩარჩო',          price:150, type:'frame', data:'frame-iron',      emoji:'⚙️' },
   { id:'frame-gold',      name:'Gold Frame',      nameKa:'ოქროს ჩარჩო',       desc:'Shiny gold border',      descKa:'მბრწყინავი ოქროს ჩარჩო',  price:300, type:'frame', data:'frame-gold',      emoji:'🥇' },
@@ -237,7 +237,8 @@ let S = {
   modalSets: [], logDate: null, friends: {}, quests: [],
   editMode: false, adminTargetUser: null,
   inventory: [], equippedTheme: null, equippedTitle: null, equippedFrame: null,
-  unlockedAchievements: new Set(), targetToastedFor: ''
+  unlockedAchievements: new Set(), targetToastedFor: '',
+  trainingPlan: null, modalNote: ''
 };
 
 // ═══════════════════════════════════════════════════════════
@@ -254,6 +255,7 @@ function syncFromFirebase(){
     const val = snap.val();
     if (val) {
       S.user = val;
+      S.trainingPlan = val.trainingPlan || null;
       S.logs = val.logs || {};
       S.friends = val.friends || {};
       S.user.xp = S.user.xp || 0;
@@ -287,9 +289,8 @@ function syncFromFirebase(){
 
 function saveUserToFirebase(){
   if (!S.uid || !S.user) return;
-  // Update known profile fields only. This preserves legacy/custom fields
-  // already stored for participants (for example, old feed data).
-  userRef().update({
+  // Partial child writes preserve fields unknown to this app and never touch the role field.
+  const payload = {
     name: S.user.name,
     age: S.user.age,
     goalDays: S.user.goalDays,
@@ -299,7 +300,6 @@ function saveUserToFirebase(){
     avatarImg: S.user.avatarImg || null,
     startDate: S.user.startDate,
     xp: S.user.xp || 0,
-    role: S.user.role || null,
     inventory: S.inventory,
     equippedTheme: S.equippedTheme,
     equippedTitle: S.equippedTitle,
@@ -307,14 +307,22 @@ function saveUserToFirebase(){
     status: S.user.status || '',
     journal: S.user.journal || '',
     unlockedAchievements: Array.from(S.unlockedAchievements),
-    logs: S.logs,
-    friends: S.friends
+    trainingPlan: S.user.trainingPlan || null,
+    notificationSettings: S.user.notificationSettings || null
+  };
+  Object.entries(payload).forEach(([field, value]) => {
+    writeFlexUpValue('users/' + S.uid + '/' + field, 'set', value);
   });
 }
 
-function saveLogsToFirebase(){
+function saveLogsToFirebase(dateStr){
   if (!S.uid) return;
-  logsRef().set(S.logs);
+  const dates = dateStr ? [dateStr] : Object.keys(S.logs || {});
+  dates.forEach(date => {
+    if (Object.prototype.hasOwnProperty.call(S.logs, date)) {
+      writeFlexUpValue('users/' + S.uid + '/logs/' + date, 'set', S.logs[date]);
+    }
+  });
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -494,6 +502,7 @@ function render(p){
   else if (p === 'friends') renderFriends();
   else if (p === 'shop') renderShop();
   else if (p === 'menu') renderMenu();
+  else if (p === 'plan' && typeof window.renderPlan === 'function') window.renderPlan();
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -542,10 +551,10 @@ function formatTime(ts){
 function applyEquippedTheme(){
   const root = document.documentElement;
   const defaults = {
-    '--bg':'#07070f','--bg2':'#0d0d1c','--s1':'#11111e','--s2':'#171729','--s3':'#1f1f35','--s4':'#27273f',
-    '--border':'#2a2a48','--border2':'#353558','--gold':'#c8a84b','--gold2':'#e8c96a','--gold3':'#f5dfa0','--gold-d':'rgba(200,168,75,.14)',
-    '--blu':'#4a9eff','--blu-d':'rgba(74,158,255,.13)','--grn':'#00c96e','--grn-d':'rgba(0,201,110,.13)',
-    '--red':'#ff4a6e','--red-d':'rgba(255,74,110,.1)','--txt':'#eeeef8','--txt2':'#8888aa'
+    '--bg':'#070A13','--bg2':'#0B1220','--s1':'#101A2B','--s2':'#15233A','--s3':'#1D304B','--s4':'#28415F',
+    '--border':'#263B57','--border2':'#354E70','--gold':'#9B7BFF','--gold2':'#B49AFF','--gold3':'#D9CEFF','--gold-d':'rgba(155,123,255,.16)',
+    '--blu':'#45D7EE','--blu-d':'rgba(69,215,238,.13)','--grn':'#B7F36B','--grn-d':'rgba(183,243,107,.13)',
+    '--red':'#FB7185','--red-d':'rgba(251,113,133,.12)','--txt':'#F3F6FF','--txt2':'#9AA9C4'
   };
   Object.entries(defaults).forEach(([k,v]) => root.style.setProperty(k, v));
   if (S.equippedTheme) {
@@ -588,7 +597,7 @@ function updateQuests(){
   const today = todayStr();
   if (!S.quests.length || S.quests[0].date !== today) {
     S.quests = generateDailyQuests();
-    questsRef().set(S.quests);
+    writeFlexUpValue('users/' + S.uid + '/quests', 'set', S.quests);
   }
 }
 
@@ -630,7 +639,7 @@ function checkQuestCompletion(){
       changed = true;
     }
   });
-  if (changed) questsRef().set(S.quests);
+  if (changed) writeFlexUpValue('users/' + S.uid + '/quests', 'set', S.quests);
 }
 
 function checkDailyGoal(){
@@ -954,7 +963,7 @@ function saveRest(ds){
     saveUserToFirebase();
   }
   S.logs[ds] = { type:'rest', sets: [], total: 0, timestamp: Date.now() };
-  saveLogsToFirebase();
+  saveLogsToFirebase(ds);
   checkQuestCompletion();
   render(S.curPage);
   showToast(t('toast_rest'), '😴');
@@ -1279,7 +1288,10 @@ function adminSaveUser(){
     quote: document.getElementById('admin-e-quote').value.trim()
   };
   if (!newData.name) return alert('Name required');
-  db.ref('users/' + S.adminTargetUser.uid).update(newData).then(() => {
+  Promise.all(Object.entries(newData).map(([field, value]) =>
+    writeFlexUpValue('users/' + S.adminTargetUser.uid + '/' + field, 'set', value)
+  )).then(results => {
+    if (!results.every(Boolean)) return alert('Some fields could not be saved. Check database permissions and connection.');
     alert('User updated!');
     adminClear();
   });
@@ -1354,7 +1366,7 @@ function addFriend(){
       status: val.status || '',
       xp: val.xp || 0
     };
-    friendsRef().set(S.friends);
+    writeFlexUpValue('users/' + S.uid + '/friends', 'set', S.friends);
     render('friends');
     showToast(t('toast_friend_added'), '🤝');
   }).catch(e => alert('Error: ' + e.message));
@@ -1363,7 +1375,7 @@ function addFriend(){
 function removeFriend(uid){
   if (!confirm(t('remove') + '?')) return;
   delete S.friends[uid];
-  friendsRef().set(S.friends);
+  writeFlexUpValue('users/' + S.uid + '/friends', 'set', S.friends);
   render('friends');
 }
 
