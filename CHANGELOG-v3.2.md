@@ -10,7 +10,7 @@
 - Users can start a new goal with a new challenge duration and daily push-up target.
 - Reset records a new `goalStartDate` and `goalStartedAt` timestamp. Progress starts from that point.
 - Workout logs, old history, XP, achievements, profile, friends and inventory are not removed.
-- Goal counters count Push-Up sessions after the current goal start. The v3.2.1 compatibility patch includes earlier untyped records in Push-Up history based on the earlier Georgian app labels, without rewriting Firebase data.
+- Goal counters count explicitly tagged Push-Up sessions after the current goal start. Untyped legacy history is preserved and not reclassified.
 - Firebase rules include write permission for the two new goal metadata fields, using the same owner/admin condition as other profile fields.
 
 ## Compatibility

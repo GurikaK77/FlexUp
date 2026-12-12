@@ -837,17 +837,3 @@ body{background-image:radial-gradient(ellipse at 8% 0%,rgba(196,240,106,.055),tr
 @media(max-width:380px){.nx-welcome h1{font-size:25px}.nx-goal-content{gap:12px}.nx-goal-ring{width:104px;height:104px;flex-basis:104px}.nx-goal-ring svg{width:104px;height:104px}.nx-goal-numbers>div strong{font-size:21px}.nx-quick-stats>div{padding:11px 8px}.nx-quick-stats strong{font-size:19px}.nx-reset-fields{grid-template-columns:1fr}}
 @media(min-width:700px){.page{width:min(100%,820px);margin:0 auto;padding-top:26px}.nx-home,.nx-page{max-width:720px}.nav{left:50%;right:auto;transform:translateX(-50%);width:min(100%,560px);border-left:1px solid rgba(190,205,232,.10);border-right:1px solid rgba(190,205,232,.10);border-radius:22px 22px 0 0}.auth-overlay{max-width:470px}}
 @media(prefers-reduced-motion:reduce){.nx-ring-value,.nx-track span,.nx-progress-line span{transition:none}}
-
-/* Read-only viewer for pre-v3 workout records */
-.fu-history-modal{padding:8px 2px 4px}
-.fu-history-kicker{font-size:10px;font-weight:900;letter-spacing:1.7px;color:var(--gold);text-transform:uppercase}
-.fu-history-modal h2{font-family:'Space Grotesk','DM Sans',sans-serif;font-size:25px;letter-spacing:-.6px;margin:7px 0 4px;color:var(--txt)}
-.fu-history-date{font-size:12px;color:var(--txt2);margin:0 0 16px}
-.fu-history-total{display:flex;flex-direction:column;gap:3px;padding:16px;border-radius:17px;background:rgba(196,240,106,.08);border:1px solid rgba(196,240,106,.2);margin-bottom:13px}
-.fu-history-total small{font-size:9px;letter-spacing:1.4px;color:var(--txt2);font-weight:800}
-.fu-history-total strong{font-size:32px;line-height:1.15;color:var(--gold);font-weight:900}
-.fu-history-sets{display:grid;gap:7px;margin-bottom:12px}
-.fu-history-set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 13px;border-radius:13px;background:var(--s2);border:1px solid var(--border);font-size:12px;color:var(--txt2)}
-.fu-history-set strong{color:var(--txt);font-size:13px}
-.fu-history-note{padding:10px 12px;border-left:3px solid var(--gold);background:var(--gold-d);border-radius:8px;font-size:12px;color:var(--txt);white-space:pre-wrap}
-.fu-history-readonly{font-size:11px;line-height:1.55;color:var(--txt2);padding:11px 12px;border-radius:12px;background:rgba(148,163,184,.07);margin:12px 0 16px}

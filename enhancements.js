@@ -38,21 +38,10 @@
     };
   }
 
-  // Before v3, FlexUp stored workouts as { type:'workout', sets, total, timestamp }
-  // without an exercise field. The Georgian UI labelled those reps as აჯიმანიები,
-  // so keep them in the Push-Up history for backwards compatibility. Do not
-  // rewrite the Firebase records; only interpret the old shape when reading it.
-  function isLegacyWorkout(entry) {
-    return !!(entry && entry.type === 'workout' && !entry.exercise);
-  }
-
-  function isPushUpEntry(entry) {
-    return !!(entry && entry.type === 'workout' &&
-      (entry.exercise === 'pushups' || isLegacyWorkout(entry)));
-  }
-
   function pushUpLogs() {
-    return Object.entries(S.logs || {}).filter(([, entry]) => isPushUpEntry(entry));
+    return Object.entries(S.logs || {}).filter(([, entry]) =>
+      entry && entry.type === 'workout' && entry.exercise === 'pushups'
+    );
   }
 
   function pushUpTotal() {
@@ -60,14 +49,10 @@
   }
 
   function legacyTotal() {
-    // Explicitly tagged non-Push-Up records are kept separate and are not counted.
+    // Any historical workout without an explicit push-up tag stays unclassified.
     return Object.entries(S.logs || {}).filter(([, entry]) =>
-      entry && entry.type === 'workout' && entry.exercise && entry.exercise !== 'pushups'
+      entry && entry.type === 'workout' && entry.exercise !== 'pushups'
     ).reduce((sum, [, entry]) => sum + (Number(entry.total) || 0), 0);
-  }
-
-  function legacyWorkoutCount() {
-    return Object.values(S.logs || {}).filter(isLegacyWorkout).length;
   }
 
   function bestPushUpSet() {
@@ -83,7 +68,7 @@
       const d = new Date();
       d.setDate(d.getDate() - i);
       const entry = S.logs[fmt(d)];
-      if (isPushUpEntry(entry)) total += Number(entry.total) || 0;
+      if (entry && entry.type === 'workout' && entry.exercise === 'pushups') total += Number(entry.total) || 0;
     }
     return total;
   }
@@ -328,45 +313,15 @@
     window.setTimeout(() => syncPendingWrites(), 300);
   }
 
-  // Preserve and display legacy workout calendar entries without mutating their stored shape.
-  function showHistoricalWorkout(dateStr, entry) {
-    const ka = LANGSEL === 'ka';
-    const dateLabel = new Date(dateStr + 'T12:00:00').toLocaleDateString(ka ? 'ka-GE' : 'en-US', {
-      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
-    });
-    const sets = Array.isArray(entry.sets) ? entry.sets : [];
-    const setRows = sets.length
-      ? sets.map((set, index) => {
-          const reps = Number(typeof set === 'number' ? set : set && set.reps) || 0;
-          return `<div class="fu-history-set"><span>${ka ? 'სეტი' : 'SET'} ${index + 1}</span><strong>${reps.toLocaleString()} ${ka ? 'გამეორება' : 'reps'}</strong></div>`;
-        }).join('')
-      : `<div class="fu-history-set"><span>${ka ? 'შენახული ჯამი' : 'RECORDED TOTAL'}</span><strong>${(Number(entry.total) || 0).toLocaleString()} ${ka ? 'გამეორება' : 'reps'}</strong></div>`;
-    const time = Number(entry.timestamp) > 0 ? formatTime(entry.timestamp) : '';
-    const note = entry.note ? `<p class="fu-history-note">${escapeHtml(entry.note)}</p>` : '';
-    const isLegacyPushUp = isLegacyWorkout(entry);
-    const readOnlyCopy = isLegacyPushUp
-      ? (ka ? 'ეს ჩანაწერი ძველი FlexUp ვერსიიდანაა. წინა ქართულ ინტერფეისში ის აჯიმანიებად ინახებოდა, ამიტომ საერთო Push-Up ისტორიაში ჩავთვალეთ. ორიგინალი Firebase ჩანაწერი უცვლელია.' : 'This entry is from an earlier FlexUp version. The previous Georgian interface recorded this activity as push-ups, so it is included in Push-Up history. The original Firebase record is unchanged.')
-      : (ka ? 'ეს ჩანაწერი სხვა ტიპის ვარჯიშად არის მონიშნული. ის შენახულია, მაგრამ ამ Push-Up აპის სტატისტიკაში არ ითვლება.' : 'This record is tagged as another exercise type. It is preserved but excluded from this Push-Up app’s statistics.');
-    document.getElementById('modal-body').innerHTML = `
-      <div class="fu-history-modal">
-        <div class="fu-history-kicker">${ka ? 'შენახული ისტორია' : 'SAVED HISTORY'}</div>
-        <h2>${ka ? 'ძველი ვარჯიში' : 'Historical workout'}</h2>
-        <p class="fu-history-date">${escapeHtml(dateLabel)}${time ? ` · ${escapeHtml(time)}` : ''}</p>
-        <div class="fu-history-total"><small>${ka ? 'სულ გამეორება' : 'TOTAL REPS'}</small><strong>${(Number(entry.total) || 0).toLocaleString()}</strong></div>
-        <div class="fu-history-sets">${setRows}</div>
-        ${note}
-        <p class="fu-history-readonly">${readOnlyCopy} ${ka ? 'ჩანაწერი მხოლოდ ნახვის რეჟიმშია, რათა თავდაპირველი მონაცემები დაცული დარჩეს.' : 'This entry is read-only to protect the original data.'}</p>
-        <button class="btn btn-gold" onclick="hideModal()">${ka ? 'დახურვა' : 'Close'}</button>
-      </div>`;
-    showModal();
-  }
-
+  // Keep the legacy workout calendar/history intact; new entries are explicitly tagged as push-ups.
   openLog = function (dateStr) {
     S.logDate = dateStr;
     const existing = S.logs[dateStr];
-    // Older v1/v2 entries have no exercise tag; display them read-only instead of blocking the tap.
-    if (isLegacyWorkout(existing) || (existing && existing.type === 'workout' && existing.exercise !== 'pushups')) {
-      showHistoricalWorkout(dateStr, existing);
+    // Do not silently reclassify or overwrite records from older, untyped formats.
+    if (existing && existing.type === 'workout' && existing.exercise !== 'pushups') {
+      alert(LANGSEL === 'ka'
+        ? 'ეს ძველი ვარჯიშის ჩანაწერია და ტიპი მითითებული არ აქვს. მის შესანარჩუნებლად ძველი ჩანაწერი მხოლოდ ისტორიაში დარჩება და არ გადაიწერება.'
+        : 'This is a historical workout without an exercise type. It is kept read-only so its original data cannot be overwritten.');
       return;
     }
     S.modalNote = existing && existing.note ? existing.note : '';
@@ -406,10 +361,6 @@
     const setsToStore = done.map(set => ({ reps: Math.round(Number(set.reps)), time: set.time || null }));
     const total = setsToStore.reduce((sum, set) => sum + set.reps, 0);
     const existing = S.logs[S.logDate];
-    if (isLegacyWorkout(existing) || (existing && existing.type === 'workout' && existing.exercise && existing.exercise !== 'pushups')) {
-      alert(LANGSEL === 'ka' ? 'ძველი ჩანაწერი დაცულია და ვერ გადაიწერება.' : 'This historical entry is protected and cannot be overwritten.');
-      return;
-    }
     const oldTotal = existing && existing.type === 'workout' ? (Number(existing.total) || 0) : 0;
     S.logs[S.logDate] = {
       type: 'workout',
@@ -429,16 +380,6 @@
     hideModal();
     render(S.curPage);
     showToast(t('toast_logged'), '💪');
-  };
-
-  const baseSaveRest = saveRest;
-  saveRest = function (dateStr) {
-    const existing = S.logs[dateStr];
-    if (isLegacyWorkout(existing) || (existing && existing.type === 'workout' && existing.exercise && existing.exercise !== 'pushups')) {
-      alert(LANGSEL === 'ka' ? 'ძველი ვარჯიშის ჩანაწერი დაცულია და დასვენების დღით ვერ ჩანაცვლდება.' : 'This historical workout is protected and cannot be replaced with a rest day.');
-      return;
-    }
-    return baseSaveRest(dateStr);
   };
 
   deleteLog = function () {
@@ -463,7 +404,7 @@
     render(S.curPage);
   };
 
-  // Push-Up achievements include historical untyped reps for continuity with the earlier Georgian UI.
+  // Add push-up-specific achievements. Legacy, untyped historical logs are intentionally not reclassified.
   const baseAchievements = getAchievements;
   getAchievements = function () {
     const list = baseAchievements();
@@ -697,7 +638,7 @@
       const date = new Date();
       date.setDate(date.getDate() - (6 - index));
       const entry = S.logs[fmt(date)];
-      return { label: (LANGSEL === 'ka' ? DAYS_KA : DAYS_EN)[date.getDay()], reps: isPushUpEntry(entry) ? Number(entry.total) || 0 : 0 };
+      return { label: (LANGSEL === 'ka' ? DAYS_KA : DAYS_EN)[date.getDay()], reps: entry && entry.exercise === 'pushups' ? Number(entry.total) || 0 : 0 };
     });
     const max = Math.max(1, ...recent.map(day => day.reps));
     const bars = recent.map(day => `<div class="fu-bar-col"><b>${day.reps || ''}</b><span style="height:${Math.max(4, day.reps / max * 82)}px"></span><small>${day.label}</small></div>`).join('');
@@ -711,7 +652,7 @@
       <div class="fu-bars">${bars}</div>
       <div class="fu-level-inline"><span>LEVEL ${info.level}</span><span>${info.progress}%</span></div>
       <div class="fu-progress-track"><span style="width:${info.progress}%"></span></div>
-      <p class="fu-muted">${LANGSEL === 'ka' ? `${legacyWorkoutCount()} ძველი ვარჯიში აღდგენილია საერთო აჯიმანიების სტატისტიკაში. ჩანაწერები Firebase-ში უცვლელად რჩება.` : `${legacyWorkoutCount()} historical workouts are included in Push-Up totals. Original Firebase records remain unchanged.`}</p>
+      <p class="fu-muted">${LANGSEL === 'ka' ? 'ძველი ტიპის ჩანაწერები შენარჩუნებულია საერთო ისტორიაში. ახალი აჯიმანიების მაჩვენებლები ითვლის მხოლოდ ახალ, მონიშნულ Push-Up სესიებს.' : 'Legacy entries remain in your overall history. Push-up-specific metrics count only new sessions explicitly tagged as push-ups.'}</p>
     `;
     page.appendChild(block);
   };
@@ -891,7 +832,7 @@
     const greeting = now.getHours() < 12 ? (ka ? 'დილა მშვიდობისა' : 'GOOD MORNING') : now.getHours() < 18 ? (ka ? 'კარგი დღე' : 'GOOD AFTERNOON') : (ka ? 'საღამო მშვიდობისა' : 'GOOD EVENING');
     const today = todayStr();
     const todayLog = S.logs[today];
-    const todayReps = isPushUpEntry(todayLog) ? Number(todayLog.total) || 0 : 0;
+    const todayReps = todayLog && todayLog.exercise === 'pushups' ? Number(todayLog.total) || 0 : 0;
     const target = Math.max(1, Number(user.target) || 30);
     const targetPct = Math.min(100, Math.round(todayReps / target * 100));
     const goalDays = Math.max(1, Number(user.goalDays) || 30);
@@ -903,7 +844,7 @@
     const week = Array.from({ length: 7 }, (_, index) => {
       const date = new Date(); date.setDate(date.getDate() - (6 - index));
       const key = fmt(date); const entry = S.logs[key];
-      return { key, day: (ka ? DAYS_KA : DAYS_EN)[date.getDay()], reps: isPushUpEntry(entry) ? Number(entry.total) || 0 : 0 };
+      return { key, day: (ka ? DAYS_KA : DAYS_EN)[date.getDay()], reps: entry && entry.exercise === 'pushups' ? Number(entry.total) || 0 : 0 };
     });
     const maxWeek = Math.max(1, ...week.map(item => item.reps));
     const weeklyBars = week.map(item => `<div class="nx-week-col"><b>${item.reps || ''}</b><span style="height:${Math.max(4, item.reps / maxWeek * 62)}px"></span><small>${item.day}</small></div>`).join('');
@@ -961,7 +902,7 @@
     const recent = Array.from({ length: 7 }, (_, i) => {
       const date = new Date(); date.setDate(date.getDate() - (6 - i));
       const key = fmt(date); const entry = S.logs[key];
-      return { label: (ka ? DAYS_KA : DAYS_EN)[date.getDay()], reps: isPushUpEntry(entry) ? Number(entry.total) || 0 : 0 };
+      return { label: (ka ? DAYS_KA : DAYS_EN)[date.getDay()], reps: entry && entry.exercise === 'pushups' ? Number(entry.total) || 0 : 0 };
     });
     const max = Math.max(1, ...recent.map(x => x.reps));
     const bars = recent.map(x => `<div class="nx-week-col"><b>${x.reps || ''}</b><span style="height:${Math.max(4, x.reps / max * 76)}px"></span><small>${x.label}</small></div>`).join('');

@@ -1,7 +1,8 @@
-const CACHE_NAME = 'flexup-shell-v3.2.1-legacy-restore';
+const CACHE_NAME = 'flexup-shell-v3.3-premium';
 const APP_SHELL = [
   './', './index.html', './styles.css', './script.js', './enhancements.js',
-  './site.webmanifest', './favicon.svg', './icon-512.png'
+  './site.webmanifest', './favicon.svg', './icon-512.png',
+  './premium-experience.css', './premium-experience.js'
 ];
 const FIREBASE_SDKS = [
   'https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js',

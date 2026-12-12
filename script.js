@@ -279,11 +279,22 @@ function syncFromFirebase(){
         updateQuests();
         render(S.curPage);
         document.getElementById('ob').classList.add('hidden');
+        if (window.FlexUpBoot) window.FlexUpBoot.finish();
+      }, error => {
+        console.warn('FlexUp quests could not be loaded:', error);
+        S.quests = [];
+        render(S.curPage);
+        document.getElementById('ob').classList.add('hidden');
+        if (window.FlexUpBoot) window.FlexUpBoot.finish();
       });
     } else {
       document.getElementById('ob').classList.remove('hidden');
       updateStaticText();
+      if (window.FlexUpBoot) window.FlexUpBoot.finish();
     }
+  }, error => {
+    console.error('FlexUp account data could not be loaded:', error);
+    if (window.FlexUpBoot) window.FlexUpBoot.showLoadError(error);
   });
 }
 
@@ -330,6 +341,7 @@ function saveLogsToFirebase(dateStr){
 // ═══════════════════════════════════════════════════════════
 auth.onAuthStateChanged(user => {
   if (user) {
+    if (window.FlexUpBoot) window.FlexUpBoot.beginAccountLoad();
     S.uid = user.uid;
     document.getElementById('auth-screen').classList.add('hidden');
     syncFromFirebase();
@@ -339,6 +351,7 @@ auth.onAuthStateChanged(user => {
     document.querySelectorAll('.ob, .page').forEach(e => e.classList.remove('active'));
     document.getElementById('ob').classList.add('hidden');
     updateStaticText();
+    if (window.FlexUpBoot) window.FlexUpBoot.showLogin();
   }
 });
 
@@ -1804,4 +1817,4 @@ document.addEventListener('DOMContentLoaded', () => {
   initAvGrid('av-grid', S.selAv, 'selAv');
 });
 
-console.log('✅ FlexUp loaded — v3.2.1');
+console.log('✅ FlexUp loaded — v2.3');
