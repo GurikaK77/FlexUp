@@ -251,14 +251,32 @@
   };
 
   // Restore cached state when the network is unavailable; server state remains authoritative online.
+  // Every branch explicitly completes the premium splash lifecycle. Without this, a signed-in
+  // user could load their Firebase profile successfully but remain behind the splash forever.
+  function withStartupTimeout(promise, ms, label) {
+    let timer;
+    const timeout = new Promise((_, reject) => {
+      timer = window.setTimeout(() => reject(new Error(label + ' timed out after ' + ms + 'ms')), ms);
+    });
+    return Promise.race([promise, timeout]).finally(() => window.clearTimeout(timer));
+  }
+
   syncFromFirebase = async function () {
-    if (!S.uid) return;
+    if (!S.uid) {
+      if (window.FlexUpBoot) window.FlexUpBoot.showLogin();
+      return;
+    }
+
+    if (window.FlexUpBoot) window.FlexUpBoot.beginAccountLoad();
+
     try {
-      const snap = await userRef().once('value');
+      // Bound the initial profile read so a stalled local/server connection cannot trap the UI.
+      const snap = await withStartupTimeout(userRef().once('value'), 12000, 'Account data load');
       const val = snap.val();
       if (!val) {
         document.getElementById('ob').classList.remove('hidden');
         updateStaticText();
+        if (window.FlexUpBoot) window.FlexUpBoot.finish();
         return;
       }
       S.user = val;
@@ -275,9 +293,10 @@
       applyEquippedTheme();
 
       try {
-        const qSnap = await questsRef().once('value');
+        const qSnap = await withStartupTimeout(questsRef().once('value'), 3000, 'Quest data load');
         S.quests = qSnap.val() || [];
-      } catch (_) {
+      } catch (questError) {
+        console.warn('FlexUp quest data could not be loaded; continuing without quests:', questError);
         S.quests = [];
       }
 
@@ -293,8 +312,11 @@
       if (changed) saveUserToFirebase();
       updateQuests();
       document.getElementById('ob').classList.add('hidden');
+      document.getElementById('auth-screen').classList.add('hidden');
       render(S.curPage || 'home');
+      updateSyncIndicator();
       flushQueuedWritesSoon();
+      if (window.FlexUpBoot) window.FlexUpBoot.finish();
     } catch (error) {
       console.warn('FlexUp online load failed; trying local cache:', error);
       if (restoreSnapshot()) {
@@ -302,8 +324,11 @@
         document.getElementById('ob').classList.add('hidden');
         render(S.curPage || 'home');
         updateSyncIndicator();
+        if (window.FlexUpBoot) window.FlexUpBoot.finish();
+        showToast(LANGSEL === 'ka' ? 'შენახული მონაცემები ჩაიტვირთა ოფლაინ რეჟიმში' : 'Loaded your saved data in offline mode', '📡');
       } else {
-        showToast(LANGSEL === 'ka' ? 'მონაცემების ჩამოტვირთვა ვერ მოხერხდა' : 'Could not load your data', '⚠️');
+        if (window.FlexUpBoot) window.FlexUpBoot.showLoadError(error);
+        else showToast(LANGSEL === 'ka' ? 'მონაცემების ჩამოტვირთვა ვერ მოხერხდა' : 'Could not load your data', '⚠️');
       }
       flushQueuedWritesSoon();
     }

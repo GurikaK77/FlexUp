@@ -54,3 +54,5 @@ body.fu-starting .nav,body.fu-starting .page,body.fu-starting #ob{visibility:hid
 .mx-footer{display:flex;align-items:center;gap:8px;padding:25px 3px 4px;color:#7E8A9C;font-size:8px;font-weight:900;letter-spacing:1.5px}.mx-footer-mark{width:23px;height:23px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(135deg,#DFFF9E,#A8D94D);color:#16200D;font-size:13px;font-weight:900;letter-spacing:0}.mx-footer small{margin-left:auto;font-size:7px;color:#687689;letter-spacing:1px}.mx-footer>b{font-size:8px;color:#637185}
 @media(max-width:370px){.mx-heading h1{font-size:31px}.mx-shortcut{padding:12px;min-height:116px}.mx-account-card{gap:10px;padding:14px 12px}.mx-avatar{width:50px;height:50px;flex-basis:50px}.mx-setting-copy small{font-size:7px}}
 @media(prefers-reduced-motion:reduce){.fu-splash-mark,.fu-splash-mark-orbit,.fu-splash-loader span{animation:none!important}}
+
+.fu-splash-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.fu-splash-login{background:rgba(90,216,231,.12);border-color:rgba(90,216,231,.3);color:#D7FBFF}

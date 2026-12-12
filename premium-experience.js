@@ -37,14 +37,35 @@
     }, wait);
   }
 
-  function showSplashError(message, retryLabel) {
+  function openLoginFromSplash() {
+    // Only reveal the login form when Firebase's SDK is actually available.
+    const firebaseReady = typeof window.firebase !== 'undefined' &&
+      typeof window.firebase.auth === 'function';
+    if (!firebaseReady) {
+      showSplashError(
+        lang() === 'ka' ? 'Firebase ვერ ჩაიტვირთა. შეამოწმე ინტერნეტი და Firebase SDK-ის კავშირი.' : 'Firebase could not load. Check your connection and the Firebase SDK scripts.',
+        lang() === 'ka' ? 'თავიდან ცდა' : 'Retry'
+      );
+      return;
+    }
+
+    const authScreen = byId('auth-screen');
+    if (authScreen) authScreen.classList.remove('hidden');
+    document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+    const onboarding = byId('ob');
+    if (onboarding) onboarding.classList.add('hidden');
+    dismissSplash();
+  }
+
+  function showSplashError(message, retryLabel, allowLogin = true) {
     const status = byId('fu-splash-status');
     const progress = byId('fu-splash-progress');
     const actions = byId('fu-splash-actions');
     if (status) status.textContent = message;
     if (progress) progress.style.width = '100%';
     if (actions) {
-      actions.innerHTML = `<button class="fu-splash-retry" type="button" onclick="location.reload()">${retryLabel}</button>`;
+      const canOpenLogin = allowLogin && typeof window.firebase !== 'undefined' && typeof window.firebase.auth === 'function';
+      actions.innerHTML = `<button class="fu-splash-retry" type="button" onclick="location.reload()">${retryLabel}</button>${canOpenLogin ? `<button class="fu-splash-retry fu-splash-login" type="button" onclick="window.FlexUpBoot.openLogin()">${lang() === 'ka' ? 'შესვლის გვერდი' : 'Open sign in'}</button>` : ''}`;
       actions.hidden = false;
     }
     const splash = byId('fu-splash');
@@ -60,8 +81,11 @@
       dismissSplash();
     },
     showLogin() {
+      const authScreen = byId('auth-screen');
+      if (authScreen) authScreen.classList.remove('hidden');
       dismissSplash();
     },
+    openLogin() { openLoginFromSplash(); },
     showLoadError(error) {
       console.error('FlexUp startup data load failed:', error);
       showSplashError(
@@ -71,15 +95,39 @@
     }
   };
 
-  // A slow network must not reveal the login form before Firebase has resolved auth.
+  // Do not trap local Live Server users in an endless animation. Firebase normally
+  // resolves auth quickly; after 15s show a safe retry and (when the SDK loaded) a
+  // manual route to the sign-in form. This does not change or clear any account data.
   loadTimer = window.setTimeout(() => {
     if (!splashDismissed) {
       showSplashError(
-        lang() === 'ka' ? 'კავშირი ჭიანურდება. შეამოწმე ინტერნეტი და თავიდან სცადე.' : 'Connection is taking longer than expected. Check your internet and retry.',
+        lang() === 'ka' ? 'FlexUp-ის ჩატვირთვა ჭიანურდება. შეამოწმე Firebase და ინტერნეტკავშირი.' : 'FlexUp is taking longer than expected. Check Firebase and your connection.',
         lang() === 'ka' ? 'თავიდან ჩატვირთვა' : 'Reload app'
       );
     }
   }, 18000);
+
+  // Surface synchronous script errors instead of leaving the animated splash silently running.
+  window.addEventListener('error', event => {
+    if (splashDismissed) return;
+    const detail = event && event.message ? String(event.message).slice(0, 110) : 'Unknown startup error';
+    console.error('FlexUp startup script error:', event);
+    showSplashError(
+      lang() === 'ka' ? `აპის გაშვების შეცდომა: ${detail}` : `App startup error: ${detail}`,
+      lang() === 'ka' ? 'თავიდან ცდა' : 'Retry'
+    );
+  });
+
+  window.addEventListener('unhandledrejection', event => {
+    if (splashDismissed) return;
+    const reason = event && event.reason;
+    const detail = reason && (reason.message || reason.code) ? String(reason.message || reason.code).slice(0, 110) : 'Request failed';
+    console.error('FlexUp startup promise error:', reason);
+    showSplashError(
+      lang() === 'ka' ? `ჩატვირთვის მოთხოვნა ვერ შესრულდა: ${detail}` : `Startup request failed: ${detail}`,
+      lang() === 'ka' ? 'თავიდან ცდა' : 'Retry'
+    );
+  });
 
   // Professional More page. All actions reuse existing app handlers and Firebase data.
   window.renderMenu = function renderPremiumMore() {

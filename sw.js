@@ -1,4 +1,4 @@
-const CACHE_NAME = 'flexup-shell-v3.3-premium';
+const CACHE_NAME = 'flexup-shell-v3.3.2-auth-complete';
 const APP_SHELL = [
   './', './index.html', './styles.css', './script.js', './enhancements.js',
   './site.webmanifest', './favicon.svg', './icon-512.png',
